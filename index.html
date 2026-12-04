@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar Pós-Black 2026 · Notebooks — Douglas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<style>
+:root{
+  --bg:#0c1017; --bg2:#10151f; --sur:#151b26; --sur2:#1c2432; --sur3:#232e40;
+  --line:#2a3547; --line2:#3a4a63;
+  --ink:#e9eef6; --mut:#93a1b5; --dim:#5f6d82;
+  --bf:#ff8c42; --bf2:#e2611b; --gold:#ffc94d;
+  --save:#2fd48f; --save2:#0e8f5b;
+  --hike:#ff6b6b; --hike2:#c93a3a;
+  --info:#4da3ff; --new:#a78bfa;
+  --mono:ui-monospace,'Cascadia Mono',Consolas,'Courier New',monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --navh:60px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;overflow-x:hidden}
+::selection{background:var(--bf);color:#1a0e04}
+*{scrollbar-width:thin;scrollbar-color:var(--bf2) var(--sur)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--sur)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--bf2),var(--bf));border-radius:6px;border:2px solid var(--sur)}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+a{color:var(--info)}
+button{font-family:var(--sans);cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* ---------- fundo em camadas ---------- */
+.sky{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 520px at 85% -10%,rgba(255,140,66,.14),transparent 60%),
+  radial-gradient(760px 480px at -10% 30%,rgba(47,212,143,.09),transparent 60%),
+  radial-gradient(700px 500px at 60% 110%,rgba(77,163,255,.10),transparent 60%),
+  linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.grain{position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--navh);z-index:60;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:rgba(12,16,23,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--bf),var(--gold),var(--save),var(--info),var(--new))}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.06em;font-size:14px;white-space:nowrap}
+.brand .dot{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--bf),var(--gold));box-shadow:0 0 12px rgba(255,140,66,.8)}
+.brand small{color:var(--mut);font-weight:600;letter-spacing:.12em}
+.navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;white-space:nowrap;transition:.2s}
+.navlinks a:hover{color:var(--ink);background:var(--sur2)}
+.navlinks a.on{color:var(--gold);background:rgba(255,201,77,.1)}
+.btn{border:none;border-radius:9px;font-weight:700;font-size:13px;padding:9px 15px;transition:.2s;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.btn-bf{background:linear-gradient(135deg,var(--bf),var(--bf2));color:#1a0e04;box-shadow:0 4px 18px rgba(255,140,66,.35)}
+.btn-bf:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(255,140,66,.5)}
+.btn-ghost{background:var(--sur2);color:var(--ink);border:1px solid var(--line2)}
+.btn-ghost:hover{border-color:var(--bf);color:var(--gold)}
+.btn-save{background:linear-gradient(135deg,var(--save),var(--save2));color:#04150c}
+.btn-save:hover{transform:translateY(-1px)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+section{scroll-margin-top:calc(var(--navh) + 16px);padding:52px 0 8px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--bf);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--bf),var(--gold))}
+h2{font-size:clamp(22px,3.2vw,30px);font-weight:800;letter-spacing:-.01em;margin:8px 0 6px}
+.sub{color:var(--mut);font-size:14px;max-width:760px}
+
+/* ---------- hero ---------- */
+.hero{padding:calc(var(--navh) + 46px) 0 10px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:900;letter-spacing:-.02em;line-height:1.08;margin:12px 0 14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--bf),var(--gold) 55%,var(--save));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dates{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);background:var(--sur)}
+.pill.bf{color:var(--bf);border-color:rgba(255,140,66,.45)}
+.pill.now{color:var(--save);border-color:rgba(47,212,143,.45)}
+.pill .arrow{color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+.stat{background:linear-gradient(160deg,var(--sur),var(--sur2));border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--bf))}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(22px,3vw,30px);font-weight:700;color:var(--c,var(--ink))}
+.stat span{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.04em}
+.ticker{border:1px solid var(--line);border-radius:12px;background:var(--sur);overflow:hidden;position:relative;margin-bottom:6px}
+.ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:2;pointer-events:none}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--sur),transparent)}
+.ticker::after{right:0;background:linear-gradient(-90deg,var(--sur),transparent)}
+.tick-track{display:flex;gap:34px;width:max-content;padding:11px 0;animation:tick 42s linear infinite}
+.ticker:hover .tick-track{animation-play-state:paused}
+.tick-item{font-family:var(--mono);font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--mut)}
+.tick-item b{color:var(--ink);font-weight:700}
+.tick-up{color:var(--hike)} .tick-down{color:var(--save)} .tick-new{color:var(--new)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- pódio ---------- */
+.podium{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:20px}
+.champ{position:relative;border-radius:18px;padding:26px 26px 22px;background:
+  radial-gradient(560px 300px at 90% -20%,rgba(255,201,77,.16),transparent 60%),
+  linear-gradient(160deg,#1d2230,#151b26 60%);
+  border:1px solid rgba(255,201,77,.5);box-shadow:0 0 0 1px rgba(255,201,77,.12),0 18px 50px rgba(0,0,0,.45),0 0 60px rgba(255,140,66,.12);overflow:hidden}
+.champ::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--bf),var(--gold))}
+.crown{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--bf));color:#1a0e04;font-size:11.5px;font-weight:900;letter-spacing:.14em;padding:7px 13px;border-radius:99px;box-shadow:0 4px 16px rgba(255,201,77,.4)}
+.champ h3{font-size:clamp(19px,2.4vw,25px);font-weight:800;margin:14px 0 2px}
+.sku{font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.06em}
+.price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
+.price{font-family:var(--mono);font-size:clamp(30px,4.4vw,44px);font-weight:800;color:var(--save);text-shadow:0 0 26px rgba(47,212,143,.35)}
+.price small{font-size:14px;color:var(--mut);font-weight:600;text-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chip{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:7px;background:var(--sur3);border:1px solid var(--line2);color:var(--ink)}
+.chip.gold{color:var(--gold);border-color:rgba(255,201,77,.5);background:rgba(255,201,77,.08)}
+.chip.win{color:var(--info);border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.08)}
+.chip.linux{color:var(--new);border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.08)}
+.chip.save{color:var(--save);border-color:rgba(47,212,143,.45);background:rgba(47,212,143,.08)}
+.callout{display:flex;gap:10px;font-size:13px;border-radius:10px;padding:11px 13px;margin:12px 0;border:1px solid}
+.callout.warn{background:rgba(255,201,77,.07);border-color:rgba(255,201,77,.35);color:#ffd98a}
+.callout.info{background:rgba(77,163,255,.07);border-color:rgba(77,163,255,.3);color:#a9d1ff}
+.why{list-style:none;margin:12px 0 16px;display:grid;gap:8px}
+.why li{display:flex;gap:9px;font-size:13.5px;color:var(--ink)}
+.why li::before{content:"◆";color:var(--gold);font-size:10px;margin-top:4px}
+.why li b{color:var(--gold)}
+.card-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.runners{display:grid;gap:16px}
+.runner{border-radius:16px;padding:19px 20px;background:linear-gradient(160deg,var(--sur),var(--sur2));border:1px solid var(--line);position:relative;overflow:hidden;transition:.25s}
+.runner:hover{border-color:var(--line2);transform:translateY(-2px)}
+.runner::before{content:"";position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--c,var(--info))}
+.tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.12em;padding:5px 10px;border-radius:99px;color:#0c1017;background:var(--c,var(--info))}
+.runner h4{font-size:16.5px;font-weight:800;margin:10px 0 2px}
+.runner .price{font-size:26px}
+.delta{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px}
+.delta.down{color:var(--save);background:rgba(47,212,143,.12);border:1px solid rgba(47,212,143,.35)}
+.delta.up{color:var(--hike);background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35)}
+.delta.new{color:var(--new);background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35)}
+.mini{font-size:12.5px;color:var(--mut);margin:8px 0 10px}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:calc(var(--navh) + 8px);z-index:40;background:rgba(21,27,38,.94);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 190px;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:8px 12px}
+.search input{flex:1;background:none;border:none;color:var(--ink);font-size:13.5px;font-family:var(--sans);min-width:60px}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{outline:none}
+.search svg{flex:none;opacity:.6}
+.fgroup{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:3px}
+.fgroup button{border:none;background:none;color:var(--mut);font-size:12px;font-weight:700;padding:6px 11px;border-radius:7px;transition:.15s}
+.fgroup button:hover{color:var(--ink)}
+.fgroup button.on{background:linear-gradient(135deg,var(--bf),var(--bf2));color:#1a0e04}
+select{background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font-size:12.5px;font-weight:600;border-radius:9px;padding:8px 10px;font-family:var(--sans)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0}
+.switch .tr{width:36px;height:20px;border-radius:99px;background:var(--sur3);border:1px solid var(--line2);position:relative;transition:.2s;flex:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mut);transition:.2s}
+.switch input:checked + .tr{background:rgba(47,212,143,.25);border-color:var(--save)}
+.switch input:checked + .tr::after{left:18px;background:var(--save)}
+.switch input:checked ~ span{color:var(--save)}
+.count{font-size:12px;color:var(--dim);font-family:var(--mono);margin-left:auto;white-space:nowrap}
+
+/* ---------- tabela ---------- */
+.twrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--sur);max-height:640px}
+table{width:100%;border-collapse:collapse;min-width:860px}
+thead th{position:sticky;top:0;z-index:5;background:var(--sur3);color:var(--mut);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line2)}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+tbody tr{cursor:pointer;transition:.15s}
+tbody tr:hover{background:var(--sur2)}
+tbody tr.champ-row{box-shadow:inset 4px 0 0 var(--gold);background:rgba(255,201,77,.045)}
+tbody tr.champ-row:hover{background:rgba(255,201,77,.09)}
+table.compact tbody td{padding:7px 14px;font-size:12.5px}
+.mname{font-weight:700;font-size:13.5px}
+.mname .star{color:var(--gold)}
+.msku{font-family:var(--mono);font-size:10.5px;color:var(--dim);display:block;margin-top:2px}
+.cfg{display:flex;flex-wrap:wrap;gap:4px}
+.cfg .chip{font-size:10.5px;padding:3px 7px}
+.money{font-family:var(--mono);font-weight:700;font-size:13.5px;white-space:nowrap}
+.money.old{color:var(--mut);font-weight:600}
+.money.today{color:var(--ink)}
+.dcell{display:flex;flex-direction:column;gap:3px}
+.dmoney{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.store{font-size:12.5px;font-weight:600}
+.store a{display:inline-flex;align-items:center;gap:5px;color:var(--info);text-decoration:none;font-size:11.5px;font-weight:700}
+.store a:hover{color:var(--gold)}
+.rowbtn{border:1px solid var(--line2);background:var(--sur3);color:var(--mut);font-size:11px;font-weight:700;border-radius:7px;padding:6px 10px;transition:.15s;white-space:nowrap}
+.rowbtn:hover{color:var(--gold);border-color:var(--gold)}
+.empty{padding:34px;text-align:center;color:var(--mut)}
+.empty button{margin-top:12px}
+
+/* ---------- gráfico ---------- */
+.chartcard{background:var(--sur);border:1px solid var(--line);border-radius:16px;padding:20px 18px 12px;margin-top:18px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mut);font-weight:600;margin:4px 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .ring{background:transparent;border:2.5px solid var(--bf)}
+.chart-scroll{overflow-x:auto}
+.chart-scroll svg{display:block;min-width:720px;width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px}
+.histcard{background:var(--sur);border:1px solid var(--line);border-radius:16px;padding:20px}
+.histcard h4{font-size:15px;font-weight:800;margin-bottom:2px}
+.histcard .sub{font-size:12.5px}
+.histcard svg{width:100%;height:auto;display:block;margin-top:10px}
+.histnote{font-size:12px;color:var(--mut);margin-top:10px;border-top:1px dashed var(--line2);padding-top:10px}
+.histnote b{color:var(--hike)}
+
+/* ---------- cupons ---------- */
+.coupons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.coupon{border-radius:14px;padding:18px;background:linear-gradient(160deg,var(--sur),var(--sur2));border:1px solid var(--line)}
+.coupon h4{font-size:14.5px;font-weight:800;margin-bottom:6px}
+.coupon p{font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px dashed var(--bf);border-radius:10px;padding:10px 13px;background:rgba(255,140,66,.06)}
+.code b{font-family:var(--mono);font-size:17px;letter-spacing:.14em;color:var(--gold)}
+.copybtn{border:none;background:linear-gradient(135deg,var(--bf),var(--bf2));color:#1a0e04;font-weight:800;font-size:12px;border-radius:8px;padding:8px 13px;transition:.2s}
+.copybtn:hover{transform:translateY(-1px)}
+.copybtn.ok{background:linear-gradient(135deg,var(--save),var(--save2));color:#04150c}
+
+/* ---------- veredito ---------- */
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.vcard{border-radius:14px;padding:19px;background:var(--sur);border:1px solid var(--line);border-top:4px solid var(--c,var(--bf))}
+.vcard .budget{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--c,var(--bf));letter-spacing:.06em}
+.vcard h4{font-size:16px;font-weight:800;margin:8px 0 6px}
+.vcard p{font-size:13px;color:var(--mut)}
+.vcard p b{color:var(--ink)}
+
+/* ---------- rodapé ---------- */
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:26px}
+footer h5{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--bf);text-transform:uppercase;margin-bottom:9px}
+footer p,footer li{font-size:12.5px;color:var(--mut)}
+footer ul{list-style:none;display:grid;gap:5px}
+footer li::before{content:"·";color:var(--bf);margin-right:7px;font-weight:900}
+.sig{margin-top:22px;font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(5,8,12,.7);backdrop-filter:blur(3px);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);z-index:90;background:var(--bg2);border-left:1px solid var(--line2);
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--sur)}
+.drawer header h3{font-size:17px;font-weight:800;line-height:1.25}
+.drawer header .sku{margin-top:3px;display:block}
+.xbtn{margin-left:auto;flex:none;border:1px solid var(--line2);background:var(--sur2);color:var(--mut);width:34px;height:34px;border-radius:9px;font-size:15px;font-weight:700;transition:.15s}
+.xbtn:hover{color:var(--hike);border-color:var(--hike)}
+.dbody{padding:18px 20px 26px;overflow-y:auto;flex:1}
+.dprices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.dprice{background:var(--sur);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.dprice span{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.dprice b{display:block;font-family:var(--mono);font-size:19px;margin-top:3px}
+.dprice.today b{color:var(--save)}
+.dinst{font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.specs{display:grid;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:12px 0}
+.specs div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 13px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.specs div:last-child{border-bottom:none}
+.specs div:nth-child(odd){background:var(--sur)}
+.specs dt{color:var(--dim);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.specs dd{color:var(--ink)}
+.dlinks{display:grid;gap:8px;margin-top:14px}
+.dlinks .btn{justify-content:center}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:120;background:var(--sur3);border:1px solid var(--save);
+  color:var(--ink);font-size:13.5px;font-weight:700;padding:12px 20px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:.3s;opacity:0}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast b{color:var(--save);font-family:var(--mono)}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- responsivo ---------- */
+@media (max-width:960px){
+  .podium{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .coupons,.verdict{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  footer .cols{grid-template-columns:1fr}
+  .navlinks{display:none}
+  .count{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .tick-track{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+  *{transition-duration:.01ms!important}
+}
+
+/* ---------- impressão / PDF ---------- */
+@media print{
+  @page{margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nav,.toolbar,.ticker,.drawer,.scrim,.toast,.no-print,.card-actions,.rowbtn,.dlinks{display:none!important}
+  body{font-size:12px}
+  .sky,.grain{position:absolute}
+  .hero{padding-top:10px}
+  section{padding:22px 0 4px;break-inside:avoid-page}
+  .twrap{max-height:none;overflow:visible}
+  table{min-width:0}
+  thead th{position:static}
+  .chart-scroll{overflow:visible}
+  .chart-scroll svg{min-width:0}
+  .champ,.runner,.stat,.coupon,.vcard,.chartcard,.histcard{break-inside:avoid}
+  .rv{opacity:1;transform:none}
+  .podium{grid-template-columns:1.5fr 1fr}
+  .coupons,.verdict{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:1.5fr 1fr}
+  .stats{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="nav no-print">
+  <div class="brand"><span class="dot"></span>RADAR&nbsp;PÓS-BLACK <small>· 2026</small></div>
+  <div class="navlinks" id="navlinks">
+    <a href="#campeao">🏆 Campeão</a>
+    <a href="#comparativo">Comparativo</a>
+    <a href="#grafico">Gráfico</a>
+    <a href="#cupons">Cupons</a>
+    <a href="#veredito">Veredito</a>
+    <a href="#metodo">Método</a>
+  </div>
+  <button class="btn btn-bf" id="printBtn" type="button">⬇ Salvar PDF</button>
+</nav>
+
+<header class="hero wrap">
+  <div class="kicker">Inteligência de preços · Notebooks · Pós-Black Friday</div>
+  <h1>Depois da Black,<br>o jogo <em>virou de lado.</em></h1>
+  <p class="sub">Varredura real de <b>10 modelos</b> que cumprem o critério — Intel 12ª geração+ (ou AMD equivalente), 8 ou 16&nbsp;GB de RAM, SSD 256 ou 512&nbsp;GB, sem Positivo/Vaio. A maioria subiu após a Black; <b style="color:var(--save)">dois ficaram mais baratos</b> e um achado novo entrega i7 + 16&nbsp;GB pelo menor preço por núcleo do levantamento.</p>
+  <div class="dates">
+    <span class="pill bf">🔥 Black Friday · 27/11/2026</span>
+    <span class="pill"><span class="arrow">→</span></span>
+    <span class="pill now">📡 Pós-Black · 04/12/2026 (hoje)</span>
+    <span class="pill">Fontes: Kabum · Ponto Frio · Magalu · Amazon · Lenovo · Buscapé · Zoom</span>
+  </div>
+  <div class="stats">
+    <div class="stat rv" style="--c:var(--info)"><b id="stTotal">0</b><span>MODELOS MONITORADOS</span></div>
+    <div class="stat rv" style="--c:var(--save)"><b id="stQuedas">0</b><span>ABAIXO DA BLACK</span></div>
+    <div class="stat rv" style="--c:var(--hike)"><b id="stAltas">0</b><span>SUBIRAM DE PREÇO</span></div>
+    <div class="stat rv" style="--c:var(--bf)"><b id="stMedia">0%</b><span>ALTA MÉDIA DOS QUE SUBIRAM</span></div>
+  </div>
+  <div class="ticker no-print" aria-hidden="true"><div class="tick-track" id="ticker"></div></div>
+</header>
+
+<!-- ============ PÓDIO ============ -->
+<section id="campeao" class="wrap">
+  <div class="kicker">Destaque do levantamento</div>
+  <h2>🏆 O pódio do custo-benefício</h2>
+  <p class="sub">Um campeão de hardware por real, uma escolha pronta para o trabalho de TI e uma entrada inteligente com tela IPS.</p>
+
+  <div class="podium">
+    <article class="champ rv">
+      <span class="crown">👑 MELHOR CUSTO-BENEFÍCIO · 04/12</span>
+      <h3>Acer Aspire Go 15 · Core i7-13620H</h3>
+      <span class="sku">AG15-71P-747N · 16 GB · SSD 512 GB · Linux</span>
+      <div class="price-row">
+        <span class="price">R$ 4.299,00 <small>à vista · Amazon</small></span>
+        <span class="delta new">✦ ACHADO NOVO</span>
+      </div>
+      <div class="chips">
+        <span class="chip gold">i7 · 10 núcleos / 16 threads</span>
+        <span class="chip">16 GB RAM</span>
+        <span class="chip">SSD 512 GB NVMe</span>
+        <span class="chip linux">Linux (instalar Windows)</span>
+        <span class="chip save">R$ 429,90 por núcleo</span>
+      </div>
+      <div class="callout warn">⚠&nbsp;<span><b>Vem com Linux.</b> Como técnico, você instala o Windows por conta — some o custo da licença. Mesmo chassi do Aspire Go 53GM (USB-C com vídeo/carga + HDMI 2.1): confirme as portas no anúncio antes de pagar.</span></div>
+      <ul class="why">
+        <li><b>CPU mais forte da lista inteira</b> — i7-13620H (até 4,9 GHz) supera todos os i5 monitorados, por menos dinheiro.</li>
+        <li><b>R$ 990 abaixo</b> do 16 GB com Windows mais barato (V15 G5 a R$ 5.289) — sobra para a licença e ainda economiza.</li>
+        <li><b>16 GB + 512 GB de verdade</b>, sem upgrade posterior: atende o critério original completo.</li>
+      </ul>
+      <div class="card-actions">
+        <a class="btn btn-save" href="https://www.amazon.com.br/s?k=AG15-71P-747N" target="_blank" rel="noopener">🛒 Ver na Amazon</a>
+        <button class="btn btn-ghost" type="button" data-open="747n">📋 Ficha completa</button>
+        <a class="btn btn-ghost" href="https://www.buscape.com.br/busca/notebook+acer+aspire+go+15+ag15-71p-747n" target="_blank" rel="noopener">⇄ Comparar preço</a>
+      </div>
+    </article>
+
+    <div class="runners">
+      <article class="runner rv" style="--c:var(--info)">
+        <span class="tag" style="--c:var(--info)">🛠 ESCOLHA DO TÉCNICO</span>
+        <h4>Lenovo V15 G5 · i5-13420H</h4>
+        <span class="sku">83UW000MBO · 16 GB DDR5 · 512 GB · Windows 11</span>
+        <div class="price-row">
+          <span class="price">R$ 5.289,00</span>
+          <span class="delta down">▼ −1,5% vs Black</span>
+        </div>
+        <p class="mini">Ponto Frio · 6x de R$ 881,50 s/ juros · <b style="color:var(--save)">único 16 GB que caiu abaixo da Black</b>. RJ-45 nativo + USB-C que carrega e liga monitor + garantia on-site. Ponto fraco: tela TN 250 nits.</p>
+        <div class="card-actions">
+          <a class="btn btn-ghost" href="https://www.pontofrio.com.br/notebook-lenovo-v15-g5-irl-intel-core-i5-13420h-16gb-512gb-ssd-windows-11-156-quot-83uw000mbo-preto/p/1582155295" target="_blank" rel="noopener">🛒 Ponto Frio</a>
+          <button class="btn btn-ghost" type="button" data-open="v15g5">📋 Ficha</button>
+        </div>
+      </article>
+
+      <article class="runner rv" style="--c:var(--save)">
+        <span class="tag" style="--c:var(--save)">💰 ENTRADA INTELIGENTE</span>
+        <h4>Lenovo IdeaPad Slim 3 · Core 3 100U</h4>
+        <span class="sku">83NU0000BR · 8 GB · 256 GB · Windows 11</span>
+        <div class="price-row">
+          <span class="price">R$ 3.060,99</span>
+          <span class="delta down">▼ −1,2% vs Black</span>
+        </div>
+        <p class="mini">Loja oficial Lenovo · <b style="color:var(--save)">mais barato que na Black</b>. Tela IPS WUXGA 300 nits (melhor que as TN da lista) e Core 3 100U ≈ 13ª geração. Para estudo, escritório e navegação pesada.</p>
+        <div class="card-actions">
+          <a class="btn btn-ghost" href="https://www.lenovo.com/br/pt/p/laptops/ideapad/ideapad-s-series/lenovo-ideapad-slim-3i-gen-10-15-inch-intel/83nu0000br" target="_blank" rel="noopener">🛒 Lenovo Store</a>
+          <button class="btn btn-ghost" type="button" data-open="nu0000">📋 Ficha</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARATIVO ============ -->
+<section id="comparativo" class="wrap">
+  <div class="kicker">Black 27/11 → Pós-Black 04/12</div>
+  <h2>Comparativo completo · valores reais</h2>
+  <p class="sub">Clique em qualquer linha para abrir a ficha técnica com portas, bateria e observações. Use os filtros para isolar o que importa.</p>
+
+  <div class="toolbar no-print" role="region" aria-label="Filtros do comparativo">
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a1b5" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar modelo, SKU, CPU…" aria-label="Buscar modelo">
+    </label>
+    <div class="fgroup" data-group="ram" role="group" aria-label="Filtro de RAM">
+      <button type="button" data-val="all" class="on">RAM: todas</button>
+      <button type="button" data-val="16">16 GB</button>
+      <button type="button" data-val="8">8 GB</button>
+    </div>
+    <div class="fgroup" data-group="ssd" role="group" aria-label="Filtro de SSD">
+      <button type="button" data-val="all" class="on">SSD: todos</button>
+      <button type="button" data-val="512">512</button>
+      <button type="button" data-val="256">256</button>
+    </div>
+    <select id="osSel" aria-label="Filtro de sistema">
+      <option value="all">SO: todos</option>
+      <option value="win">Windows</option>
+      <option value="linux">Linux</option>
+    </select>
+    <label class="switch"><input type="checkbox" id="onlyDown"><span class="tr"></span><span>Só quedas</span></label>
+    <select id="sortSel" aria-label="Ordenação">
+      <option value="preco">Ordenar: menor preço hoje</option>
+      <option value="queda">Maior queda %</option>
+      <option value="alta">Maior alta %</option>
+      <option value="nome">Nome A→Z</option>
+    </select>
+    <button class="btn btn-ghost" id="densBtn" type="button" aria-pressed="false">≡ Compacto</button>
+    <button class="btn btn-ghost" id="resetBtn" type="button">↺ Limpar</button>
+    <span class="count" id="countLbl"></span>
+  </div>
+
+  <div class="twrap rv">
+    <table id="tbl" aria-label="Comparativo de preços Black vs Pós-Black">
+      <thead>
+        <tr>
+          <th>Modelo</th><th>Configuração</th><th>Black 27/11</th><th>Hoje 04/12</th><th>Variação</th><th>Loja</th><th class="no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ GRÁFICO ============ -->
+<section id="grafico" class="wrap">
+  <div class="kicker">Visualização direta</div>
+  <h2>Quem caiu, quem subiu — sem maquiagem</h2>
+  <p class="sub">Cada linha liga o preço da Black (anel laranja) ao preço de hoje (ponto colorido). Verde = caiu, vermelho = subiu, azul = achado novo sem referência na Black. O gráfico acompanha os filtros acima.</p>
+
+  <div class="chartcard rv">
+    <div class="legend">
+      <span><i class="ring"></i>Black 27/11</span>
+      <span><i style="background:var(--save)"></i>Hoje · queda</span>
+      <span><i style="background:var(--hike)"></i>Hoje · alta</span>
+      <span><i style="background:var(--info)"></i>Hoje · novo (sem ref.)</span>
+      <span style="color:var(--gold)">★ campeão de custo-benefício</span>
+    </div>
+    <div class="chart-scroll" id="chartBox"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="histcard rv">
+      <h4>Histórico real · Aspire Go 53GM (8 GB/512 GB)</h4>
+      <p class="sub">O único modelo com série diária completa rastreada (SetupBarato + nossa coleta). A Black foi o fundo do poço — e o preço já voltou a subir.</p>
+      <div id="histBox"></div>
+      <p class="histnote">Mínimo histórico: <b style="color:var(--save)">R$ 3.499,00 em 27/11 (KaBuM)</b>. Hoje: <b>R$ 3.869,10</b> — o Buscapé aponta “R$ 270 mais caro que o normal”. Quem comprou na Black, comprou bem.</p>
+    </div>
+    <div class="histcard rv">
+      <h4>Leitura do analista</h4>
+      <p class="sub" style="margin-top:8px">📈 <b style="color:var(--ink)">7 de 10 modelos subiram</b> após a Black — alta média de <b style="color:var(--hike)" id="mediaInline">+10,6%</b>. É o padrão do varejo: o estoque promocional acaba e o preço “normal” volta.</p>
+      <p class="sub" style="margin-top:10px">🟢 <b style="color:var(--ink)">As exceções são a oportunidade:</b> V15 G5 no Ponto Frio (−1,5%), IdeaPad Core 3 na loja oficial Lenovo (−1,2%) e o achado novo do Aspire Go i7 a R$ 4.299.</p>
+      <p class="sub" style="margin-top:10px">🔴 <b style="color:var(--ink)">Evite agora:</b> Aspire Go 59FH (<b style="color:var(--hike)">+25%</b>) e Galaxy Book4 (+8,6%). Fora do melhor momento — coloque alerta de preço e espere.</p>
+      <p class="sub" style="margin-top:10px">🧠 <b style="color:var(--ink)">Regra de ouro:</b> compare sempre o <b style="color:var(--gold)">valor final no PIX</b> com frete, não o “de/por”. Parcelado sem juros costuma embutir o desconto que o PIX dá.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUPONS ============ -->
+<section id="cupons" class="wrap">
+  <div class="kicker">Desconto extra</div>
+  <h2>Cupons &amp; canais ativos</h2>
+  <div class="coupons">
+    <div class="coupon rv">
+      <h4>🎟 TECNO200 · Magazine Luiza</h4>
+      <p>R$ 200 OFF em notebooks, divulgado em posts de promoção desta semana. Validade não confirmada — <b style="color:var(--gold)">teste no carrinho</b> antes de contar com ele.</p>
+      <div class="code"><b>TECNO200</b><button class="copybtn" id="copyCupom" type="button">Copiar</button></div>
+    </div>
+    <div class="coupon rv">
+      <h4>🔥 Pós-Black KaBuM ativo</h4>
+      <p>A KaBuM mantém o hotsite “Pós Black Friday 2026” no ar, com ofertas contínuas em notebooks e periféricos após o fim do evento.</p>
+      <a class="btn btn-ghost" href="https://www.kabum.com.br/hotsite/blackfriday/" target="_blank" rel="noopener">Abrir hotsite ↗</a>
+    </div>
+    <div class="coupon rv">
+      <h4>🛡 Compra segura</h4>
+      <p>Prefira “vendido e entregue por” da própria loja ou loja oficial da marca. Confira <b style="color:var(--ink)">16 GB vs 8 GB</b> no título E na ficha — a pegadinha mais comum da categoria.</p>
+      <a class="btn btn-ghost" href="https://www.buscape.com.br/" target="_blank" rel="noopener">Checar histórico no Buscapé ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VEREDITO ============ -->
+<section id="veredito" class="wrap">
+  <div class="kicker">Plano de ação · Douglas</div>
+  <h2>Veredito por orçamento</h2>
+  <div class="verdict">
+    <div class="vcard rv" style="--c:var(--save)">
+      <span class="budget">ATÉ R$ 3.100</span>
+      <h4>IdeaPad Slim 3 · Core 3 100U</h4>
+      <p><b>R$ 3.060,99 na Lenovo oficial.</b> Tela IPS WUXGA, Windows 11, abaixo do preço da Black. Para estudo, escritório e máquina de apoio em cliente — sem gambiarra de RAM.</p>
+    </div>
+    <div class="vcard rv" style="--c:var(--gold)">
+      <span class="budget">~R$ 4.300 · 👑 CAMPEÃO</span>
+      <h4>Aspire Go 15 · i7-13620H</h4>
+      <p><b>R$ 4.299,00 na Amazon.</b> O máximo de hardware por real: i7 de 10 núcleos + 16 GB + 512 GB. Você instala o Windows e ainda fica abaixo do concorrente com Windows de fábrica.</p>
+    </div>
+    <div class="vcard rv" style="--c:var(--info)">
+      <span class="budget">~R$ 5.300 · FERRAMENTA DE TI</span>
+      <h4>Lenovo V15 G5 · i5-13420H</h4>
+      <p><b>R$ 5.289,00 no Ponto Frio.</b> Pronto para atender cliente: RJ-45, USB-C com carga e vídeo, DDR5, garantia on-site e Windows 11. Caiu abaixo da Black — momento real de compra.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MÉTODO ============ -->
+<footer id="metodo" class="wrap">
+  <div class="cols">
+    <div>
+      <h5>Metodologia &amp; transparência</h5>
+      <p>Preços de <b style="color:var(--ink)">04/12/2026</b> coletados nos anúncios e comparadores (Buscapé, Zoom, SetupBarato) e confirmados nas páginas das lojas quando possível. Referência “Black” = coleta real de <b style="color:var(--ink)">27/11/2026</b> deste mesmo acompanhamento. Valores à vista/PIX quando indicado; parcelamento conforme anunciado. Estoque e frete mudam rápido — <b style="color:var(--gold)">confirme no link antes de pagar</b>. Modelos Linux exigem instalação do Windows (licença à parte). O Ryzen 5 5500U (Aspire 5 R478) é Zen 2: empata em multitarefa com i5 de 12ª, mas perde em tarefa única — sinalizado na ficha.</p>
+    </div>
+    <div>
+      <h5>Fontes consultadas</h5>
+      <ul>
+        <li>KaBuM · Ponto Frio · Magazine Luiza</li>
+        <li>Amazon BR · Lenovo Store oficial</li>
+        <li>Buscapé · Zoom · SetupBarato (histórico)</li>
+        <li>Cupom TECNO200 via posts de promoção (validar)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sig">
+    <span>RADAR PÓS-BLACK · gerado para Douglas (TI) · 04/12/2026</span>
+    <span>10 modelos · 7 lojas · 0 faixas de preço — só valores verificados</span>
+  </div>
+</footer>
+
+<!-- drawer -->
+<div class="scrim no-print" id="scrim"></div>
+<aside class="drawer no-print" id="drawer" role="dialog" aria-modal="true" aria-label="Ficha técnica do modelo">
+  <header>
+    <div><h3 id="dTitle"></h3><span class="sku" id="dSku"></span></div>
+    <button class="xbtn" id="dClose" type="button" aria-label="Fechar ficha">✕</button>
+  </header>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<div class="toast no-print" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= DADOS (valores verificados em 04/12/2026) ================= */
+const DATA=[
+ {id:"747n",nome:"Acer Aspire Go 15 · i7",sku:"AG15-71P-747N",cpu:"i7-13620H",nucleos:10,ram:16,ssd:512,os:"linux",
+  bf:null,hoje:4299.00,loja:"Amazon",url:"https://www.amazon.com.br/s?k=AG15-71P-747N",
+  comp:"https://www.buscape.com.br/busca/notebook+acer+aspire+go+15+ag15-71p-747n",parcela:null,badge:"campeao",
+  nota:"Vem com Linux — instale o Windows por conta (licença à parte). Mesmo chassi do Aspire Go 53GM; confirme portas no anúncio.",
+  specs:{"Processador":"Intel Core i7-13620H · 10 núcleos (6P+4E) / 16 threads · até 4,9 GHz","Memória":"16 GB (confirmar tipo no anúncio)","Armazenamento":"SSD 512 GB NVMe","Tela":"15,6\" Full HD (painel a confirmar no anúncio)","Portas":"Base AG15-71P: USB-C com vídeo/carga + HDMI 2.1 + USB-A (confirmar SKU)","Rede":"Wi-Fi 6 (linha Aspire Go) · sem RJ-45","Sistema":"Linux","Bateria":"A confirmar no anúncio"}},
+ {id:"v15g5",nome:"Lenovo V15 G5 · i5",sku:"83UW000MBO",cpu:"i5-13420H",nucleos:8,ram:16,ssd:512,os:"win",
+  bf:5367.12,hoje:5289.00,loja:"Ponto Frio",url:"https://www.pontofrio.com.br/notebook-lenovo-v15-g5-irl-intel-core-i5-13420h-16gb-512gb-ssd-windows-11-156-quot-83uw000mbo-preto/p/1582155295",
+  comp:"https://www.zoom.com.br/busca/notebook+lenovo+v15+g5+irl+intel+core+i5-13420h+16gb+512gb+ssd+windows+11+156+-+83uw000mbo+preto",
+  parcela:"6x de R$ 881,50 sem juros",badge:"tecnico",
+  nota:"Único 16 GB que ficou abaixo da Black. Ponto fraco: tela TN 250 nits. Ponto forte: conjunto de portas de ferramenta de TI + garantia on-site.",
+  specs:{"Processador":"Intel Core i5-13420H · 8 núcleos (4P+4E) / 12 threads · até 4,6 GHz","Memória":"16 GB DDR5-5200 (1×16 GB · 2 slots)","Armazenamento":"SSD 512 GB M.2 2242 PCIe Gen4","Tela":"15,6\" FHD TN antirreflexo · 250 nits · 60 Hz","Portas":"2× USB-A 5 Gbps · 1× USB-C 5 Gbps com PD 45–65 W + DisplayPort 1.2 · HDMI 1.4b · RJ-45 · combo P2","Rede":"Wi-Fi 6 2×2 · Bluetooth 5.2 · Ethernet Gigabit","Sistema":"Windows 11 Home SL","Bateria":"47 Wh · fonte 65 W","Extras":"1,61 kg · câmera 720p com obturador · garantia 1 ano on-site"}},
+ {id:"59fh",nome:"Acer Aspire Go 15 · i5 (16 GB)",sku:"AG15-71P-59FH",cpu:"i5-13420H",nucleos:8,ram:16,ssd:512,os:"win",
+  bf:4319.10,hoje:5399.10,loja:"Magazine Luiza",url:"https://www.buscape.com.br/busca/notebook+acer+aspire+go+15+ag15-71p-59fh",
+  comp:"https://www.buscape.com.br/busca/notebook+acer+aspire+go+15+ag15-71p-59fh",parcela:"10x de R$ 599,90 sem juros",badge:null,
+  nota:"+25% sobre a Black — claramente fora do melhor momento. Coloque alerta de preço e espere voltar à casa dos R$ 4.300.",
+  specs:{"Processador":"Intel Core i5-13420H · 8 núcleos / 12 threads","Memória":"16 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,6\" Full HD 60 Hz","Portas":"Base AG15-71P: USB-C com vídeo/carga + HDMI 2.1 + USB-A","Rede":"Wi-Fi 6 (linha Aspire Go) · sem RJ-45","Sistema":"Windows 11 Home","Bateria":"~8 h (estimativa da linha)"}},
+ {id:"r478",nome:"Acer Aspire 5 · Ryzen 5",sku:"A515-45-R478",cpu:"Ryzen 5 5500U",nucleos:6,ram:16,ssd:512,os:"linux",
+  bf:3199.99,hoje:3599.00,loja:"Via Buscapé",url:"https://www.buscape.com.br/busca/notebook+acer+aspire+5+a515-45-r478+amd+ryzen+5-+5500u+16gb+ram",
+  comp:"https://www.kabum.com.br/produto/952233/notebook-acer-aspire-5-a515-45-r478-amd-ryzen-5-5500u-16gb-ram-512gb-ssd-15-6-fhd-led-ips-60hz-linux-gutta-nx-aydal-00r",
+  parcela:"10x de R$ 399,90 sem juros",badge:null,
+  nota:"Ryzen 5 5500U é Zen 2 (geração anterior): empata com i5 de 12ª em multitarefa, perde em tarefa única. Só volta a valer se retornar aos R$ 3.200 da Black. Linux.",
+  specs:{"Processador":"AMD Ryzen 5 5500U · 6 núcleos / 12 threads (Zen 2)","Memória":"16 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,6\" FHD IPS 60 Hz (melhor painel da lista)","Rede":"Wi-Fi 6","Sistema":"Linux Gutta","Bateria":"A confirmar no anúncio"}},
+ {id:"nss000",nome:"Lenovo IdeaPad Slim 3 · i5 (Linux)",sku:"83NSS00000",cpu:"i5-13420H",nucleos:8,ram:8,ssd:512,os:"linux",
+  bf:3016.65,hoje:3181.14,loja:"Via Buscapé",url:"https://www.buscape.com.br/busca/ideapad+slim+3i+intel+core+i5-13420h+8gb",
+  comp:"https://www.lenovo.com/br/pt/p/laptops/ideapad/ideapad-s-series/lenovo-ideapad-slim-3i-gen-10-15-inch-intel/83nss00000",
+  parcela:null,badge:null,
+  nota:"O i5-H + 512 GB mais barato do levantamento — mas com Linux. Se você instala o Windows, é muito desempenho por pouco dinheiro.",
+  specs:{"Processador":"Intel Core i5-13420H · 8 núcleos / 12 threads","Memória":"8 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,3\" WUXGA (1920×1200) antirreflexo","Rede":"Wi-Fi 6 (linha IdeaPad Slim 3)","Sistema":"Linux","Bateria":"A confirmar no anúncio"}},
+ {id:"53gm",nome:"Acer Aspire Go 15 · i5 (8 GB)",sku:"AG15-71P-53GM",cpu:"i5-13420H",nucleos:8,ram:8,ssd:512,os:"win",
+  bf:3499.00,hoje:3869.10,loja:"KaBuM",url:"https://www.buscape.com.br/notebook/notebook-acer-aspire-go-ag15-71p-53gm-intel-core-i5-13420h-15-6-8gb-ssd-512-gb-windows-11",
+  comp:"https://www.zoom.com.br/busca/notebook+acer+aspire+go+15+ag15-71p-53gm",parcela:"10x de R$ 429,90 sem juros",badge:null,
+  nota:"Buscapé: “R$ 270 mais caro que o normal”. Foi o queridinho da Black (R$ 3.499) — agora subiu 10,6%. RAM expansível até 32 GB é o trunfo.",
+  specs:{"Processador":"Intel Core i5-13420H · 8 núcleos / 12 threads · até 4,6 GHz","Memória":"8 GB DDR5-5200 · expansível até 32 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,6\" FHD TN 60 Hz","Portas":"2× USB-C 3.2 Gen 2×2 20 Gbps (vídeo; um com carga) · HDMI 2.1 · 2× USB-A 3.2 Gen 1 · combo P2","Rede":"Wi-Fi 6 + Bluetooth · sem RJ-45","Sistema":"Windows 11","Bateria":"~8 h (fabricante) · 1,8 kg","Extras":"Teclado ABNT2 com numérico · tecla Copilot"}},
+ {id:"ns0002",nome:"Lenovo IdeaPad Slim 3i · i5",sku:"83NS0002BR",cpu:"i5-13420H",nucleos:8,ram:8,ssd:512,os:"win",
+  bf:3499.00,hoje:3799.99,loja:"Via Zoom",url:"https://www.zoom.com.br/notebook/notebook-lenovo-ideapad-83ns0002br-intel-core-i5-13420h-15-8gb-ssd-512-gb-windows-11",
+  comp:"https://www.magazineluiza.com.br/notebook-lenovo-ideapad-slim-3i-intel-core-i5-13420h-8gb-ram-512gb-ssd-153-wuxga-windows-11-intel-uhd-graphics-83ns0002br/p/240274000/in/leip/",
+  parcela:null,badge:null,
+  nota:"Versão Windows do NSS00000, com tela WUXGA 15,3\" (mais altura útil que FHD). Subiu 8,6% após a Black.",
+  specs:{"Processador":"Intel Core i5-13420H · 8 núcleos / 12 threads","Memória":"8 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,3\" WUXGA (1920×1200) antirreflexo","Rede":"Wi-Fi 6 (linha IdeaPad Slim 3)","Sistema":"Windows 11","Bateria":"A confirmar no anúncio"}},
+ {id:"book4",nome:"Samsung Galaxy Book4 · i5",sku:"NP750XGJ-KG3BR",cpu:"i5-1335U",nucleos:10,ram:8,ssd:512,os:"win",
+  bf:4179.05,hoje:4540.00,loja:"Via Zoom",url:"https://www.zoom.com.br/notebook/notebook-samsung-book-np750xgj-kg3br-intel-core-i5-1335u-15-6-8gb-ssd-512-gb-windows-11",
+  comp:"https://www.magazineluiza.com.br/busca/galaxy+book4+i5+8gb+512gb/",parcela:null,badge:null,
+  nota:"Acabamento metálico e 1,55 kg — o mais leve. Mas +8,6% após a Black e preço alto para 8 GB. Espere promoção.",
+  specs:{"Processador":"Intel Core i5-1335U · 10 núcleos / 12 threads","Memória":"8 GB","Armazenamento":"SSD 512 GB NVMe","Tela":"15,6\" Full HD LED","Peso":"1,55 kg · corpo metálico","Sistema":"Windows 11","Bateria":"A confirmar no anúncio"}},
+ {id:"nu0000",nome:"Lenovo IdeaPad Slim 3 · Core 3",sku:"83NU0000BR",cpu:"Core 3 100U",nucleos:6,ram:8,ssd:256,os:"win",
+  bf:3099.00,hoje:3060.99,loja:"Lenovo Store",url:"https://www.lenovo.com/br/pt/p/laptops/ideapad/ideapad-s-series/lenovo-ideapad-slim-3i-gen-10-15-inch-intel/83nu0000br",
+  comp:"https://www.zoom.com.br/busca/notebook+lenovo+ideapad+slim+3+15iru10+intel+core+3+8gb+ram+256gb+ssd+153+wuxga+windows+11+83nu0000br",
+  parcela:null,badge:"entrada",
+  nota:"Loja oficial mais barata que a Black. Core 3 100U ≈ 13ª geração (atende o critério 12ª+). Tela IPS WUXGA 300 nits — melhor painel da faixa de entrada.",
+  specs:{"Processador":"Intel Core 3 100U · 6 núcleos / 8 threads · até 4,7 GHz (≈13ª ger.)","Memória":"8 GB DDR5","Armazenamento":"SSD 256 GB NVMe","Tela":"15,3\" IPS WUXGA (1920×1200) · 300 nits · antirreflexo","Rede":"Wi-Fi 6 (linha IdeaPad Slim 3)","Sistema":"Windows 11 Home","Bateria":"A confirmar no anúncio"}},
+ {id:"35jz",nome:"Acer Aspire Go 15 · i3",sku:"AG15-51P-35JZ",cpu:"i3-1305U",nucleos:6,ram:8,ssd:256,os:"win",
+  bf:3134.05,hoje:3239.10,loja:"Magalu (PIX)",url:"https://www.magazineluiza.com.br/notebook-acer-aspire-go-15-ag15-51p-35jz-intel-core-i3-8gb-ram-256gb-ssd-153-windows-11-nx-jgfal-005/p/240429300/in/nota/",
+  comp:"https://www.buscape.com.br/busca/acer+aspire+go+ag15-51p-35jz",parcela:null,badge:null,
+  nota:"i3 de 13ª geração atende o critério. Subiu 3,3% — hoje o IdeaPad Core 3 da Lenovo entrega tela IPS pelo mesmo dinheiro ou menos.",
+  specs:{"Processador":"Intel Core i3-1305U · 6 núcleos / 8 threads (13ª ger.)","Memória":"8 GB","Armazenamento":"SSD 256 GB NVMe","Tela":"15,3\" WUXGA","Rede":"Wi-Fi 6 (linha Aspire Go)","Sistema":"Windows 11","Bateria":"A confirmar no anúncio"}}
+];
+const HIST_53GM=[["16/11",3799.05],["20/11",3799.05],["21/11",3989.05],["22/11",3693.39],["24/11",3693.39],["27/11",3499.00],["04/12",3869.10]];
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const fmtSign=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",signDisplay:"always"});
+const pctFmt=new Intl.NumberFormat("pt-BR",{signDisplay:"always",minimumFractionDigits:1,maximumFractionDigits:1});
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function delta(d){
+  if(d.bf==null)return{tipo:"novo",diff:null,pct:null};
+  const diff=d.hoje-d.bf,pct=diff/d.bf*100;
+  return{tipo:diff<0?"queda":(diff>0?"alta":"estavel"),diff,pct};
+}
+function deltaBadge(d){
+  const x=delta(d);
+  if(x.tipo==="novo")return '<span class="delta new">✦ NOVO</span>';
+  if(x.tipo==="queda")return '<span class="delta down">▼ '+pctFmt.format(x.pct)+'%</span>';
+  if(x.tipo==="alta")return '<span class="delta up">▲ '+pctFmt.format(x.pct)+'%</span>';
+  return '<span class="delta">● estável</span>';
+}
+function osChip(os){return os==="win"?'<span class="chip win">Windows 11</span>':'<span class="chip linux">Linux</span>';}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* ================= estado + filtros ================= */
+const state={q:"",ram:"all",ssd:"all",os:"all",onlyDown:false,sort:"preco",compact:false};
+function filtered(){
+  let arr=DATA.filter(d=>{
+    if(state.ram!=="all"&&d.ram!==+state.ram)return false;
+    if(state.ssd!=="all"&&d.ssd!==+state.ssd)return false;
+    if(state.os!=="all"&&d.os!==state.os)return false;
+    if(state.onlyDown&&delta(d).tipo!=="queda")return false;
+    if(state.q){
+      const hay=(d.nome+" "+d.sku+" "+d.cpu+" "+d.loja).toLowerCase();
+      if(!hay.includes(state.q.toLowerCase()))return false;
+    }
+    return true;
+  });
+  const pct=d=>{const x=delta(d);return x.pct==null?Infinity:x.pct;};
+  if(state.sort==="preco")arr.sort((a,b)=>a.hoje-b.hoje);
+  else if(state.sort==="queda")arr.sort((a,b)=>pct(a)-pct(b));
+  else if(state.sort==="alta")arr.sort((a,b)=>pct(b)-pct(a));
+  else arr.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  return arr;
+}
+
+/* ================= tabela ================= */
+function renderTable(){
+  const arr=filtered(),tb=$("#tbody");
+  $("#countLbl").textContent=arr.length+" de "+DATA.length+" modelos";
+  if(!arr.length){
+    tb.innerHTML='<tr><td colspan="7"><div class="empty">Nenhum modelo com esses filtros.<br><button class="btn btn-ghost" type="button" id="emptyReset">↺ Limpar filtros</button></div></td></tr>';
+    const b=$("#emptyReset");if(b)b.addEventListener("click",resetFilters);
+    return;
+  }
+  tb.innerHTML=arr.map(d=>{
+    const x=delta(d);
+    const dm=x.diff==null?'<span class="dmoney">sem referência na Black</span>':'<span class="dmoney">'+fmtSign.format(x.diff)+'</span>';
+    return '<tr data-id="'+d.id+'" class="'+(d.badge==="campeao"?"champ-row":"")+'" tabindex="0" aria-label="Abrir ficha de '+esc(d.nome)+'">'
+      +'<td><span class="mname">'+(d.badge==="campeao"?'<span class="star">★</span> ':"")+esc(d.nome)+'</span><span class="msku">'+esc(d.sku)+'</span></td>'
+      +'<td><div class="cfg"><span class="chip">'+esc(d.cpu)+'</span><span class="chip'+(d.ram===16?" gold":"")+'">'+d.ram+' GB</span><span class="chip">'+d.ssd+' GB</span>'+osChip(d.os)+'</div></td>'
+      +'<td><span class="money old">'+(d.bf==null?"—":fmt.format(d.bf))+'</span></td>'
+      +'<td><span class="money today">'+fmt.format(d.hoje)+'</span></td>'
+      +'<td><div class="dcell">'+deltaBadge(d)+dm+'</div></td>'
+      +'<td><div class="store">'+esc(d.loja)+'<br><a href="'+d.url+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">abrir oferta ↗</a></div></td>'
+      +'<td class="no-print"><button class="rowbtn" type="button" data-open="'+d.id+'">Ficha →</button></td>'
+      +'</tr>';
+  }).join("");
+}
+
+/* ================= gráfico dumbbell ================= */
+function renderChart(){
+  const arr=filtered().slice().sort((a,b)=>a.hoje-b.hoje);
+  const box=$("#chartBox");
+  if(!arr.length){box.innerHTML='<p class="empty">Sem modelos para plotar — limpe os filtros.</p>';return;}
+  const W=960,rowH=46,top=16,bottom=34,H=top+arr.length*rowH+bottom;
+  const vals=[];arr.forEach(d=>{vals.push(d.hoje);if(d.bf!=null)vals.push(d.bf);});
+  const min=Math.floor(Math.min.apply(null,vals)/250)*250-150;
+  const max=Math.ceil(Math.max.apply(null,vals)/250)*250+150;
+  const L=252,R=W-108;
+  const X=v=>L+(v-min)/(max-min)*(R-L);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico de variação de preços">';
+  const step=500;
+  for(let t=Math.ceil(min/step)*step;t<=max;t+=step){
+    const x=X(t);
+    s+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(H-bottom+6)+'" stroke="#2a3547" stroke-width="1" stroke-dasharray="3 5"/>';
+    s+='<text x="'+x+'" y="'+(H-10)+'" fill="#5f6d82" font-size="11" text-anchor="middle" font-family="Consolas,monospace">'+(t/1000).toFixed(1).replace(".",",")+'k</text>';
+  }
+  arr.forEach((d,i)=>{
+    const y=top+i*rowH+rowH/2, x=delta(d);
+    const col=x.tipo==="queda"?"#2fd48f":(x.tipo==="novo"?"#4da3ff":(x.tipo==="alta"?"#ff6b6b":"#93a1b5"));
+    const star=d.badge==="campeao";
+    s+='<text x="0" y="'+(y+4)+'" fill="'+(star?"#ffc94d":"#93a1b5")+'" font-size="12.5" font-weight="'+(star?"700":"600")+'" font-family="Segoe UI,Arial,sans-serif">'+(star?"★ ":"")+esc(d.nome.length>27?d.nome.slice(0,26)+"…":d.nome)+'</text>';
+    const xh=X(d.hoje);
+    if(d.bf!=null){
+      const xb=X(d.bf);
+      s+='<line x1="'+Math.min(xb,xh)+'" y1="'+y+'" x2="'+Math.max(xb,xh)+'" y2="'+y+'" stroke="'+col+'" stroke-width="3" stroke-opacity="0.45" stroke-linecap="round"/>';
+      s+='<circle cx="'+xb+'" cy="'+y+'" r="6.5" fill="#151b26" stroke="#ff8c42" stroke-width="2.5"/>';
+      const leftV=Math.min(d.bf,d.hoje),rightV=Math.max(d.bf,d.hoje);
+      const leftIsBf=d.bf<=d.hoje;
+      s+='<text x="'+(X(leftV)-13)+'" y="'+(y+4)+'" fill="'+(leftIsBf?"#ff8c42":col)+'" font-size="11" text-anchor="end" font-family="Consolas,monospace">'+fmt.format(leftV)+'</text>';
+      s+='<text x="'+(X(rightV)+13)+'" y="'+(y+4)+'" fill="'+(leftIsBf?col:"#ff8c42")+'" font-size="11" text-anchor="start" font-family="Consolas,monospace">'+fmt.format(rightV)+'</text>';
+    }else{
+      s+='<text x="'+(xh-13)+'" y="'+(y+4)+'" fill="#a78bfa" font-size="11" text-anchor="end" font-family="Consolas,monospace">novo</text>';
+      s+='<text x="'+(xh+13)+'" y="'+(y+4)+'" fill="'+col+'" font-size="11" text-anchor="start" font-family="Consolas,monospace">'+fmt.format(d.hoje)+'</text>';
+    }
+    s+='<circle cx="'+xh+'" cy="'+y+'" r="7" fill="'+col+'"/>';
+    if(star)s+='<circle cx="'+xh+'" cy="'+y+'" r="11" fill="none" stroke="#ffc94d" stroke-width="1.5" stroke-opacity="0.7"/>';
+  });
+  s+='</svg>';
+  box.innerHTML=s;
+}
+
+/* ================= histórico 53GM ================= */
+function renderHistory(){
+  const W=560,H=210,L=52,R=W-16,T=18,B=H-34;
+  const vals=HIST_53GM.map(p=>p[1]);
+  const min=Math.min.apply(null,vals)-120,max=Math.max.apply(null,vals)+120;
+  const X=i=>L+i/(HIST_53GM.length-1)*(R-L);
+  const Y=v=>T+(max-v)/(max-min)*(B-T);
+  let pts=HIST_53GM.map((p,i)=>X(i)+","+Y(p[1])).join(" ");
+  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Histórico de preço do Aspire Go 53GM">';
+  s+='<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd48f" stop-opacity="0.35"/><stop offset="1" stop-color="#2fd48f" stop-opacity="0"/></linearGradient></defs>';
+  [3500,3750,4000].forEach(t=>{const y=Y(t);s+='<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="#2a3547" stroke-dasharray="3 5"/><text x="'+(L-8)+'" y="'+(y+4)+'" fill="#5f6d82" font-size="10" text-anchor="end" font-family="Consolas,monospace">'+(t/1000).toFixed(2).replace(".",",")+'k</text>';});
+  s+='<polygon points="'+X(0)+','+B+' '+pts+' '+X(HIST_53GM.length-1)+','+B+'" fill="url(#hg)"/>';
+  s+='<polyline points="'+pts+'" fill="none" stroke="#2fd48f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  HIST_53GM.forEach((p,i)=>{
+    const x=X(i),y=Y(p[1]);
+    const isMin=p[1]===3499,isLast=i===HIST_53GM.length-1;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(isMin||isLast?6:4)+'" fill="'+(isLast?"#ff6b6b":(isMin?"#ffc94d":"#151b26"))+'" stroke="'+(isMin?"#ffc94d":"#2fd48f")+'" stroke-width="2"/>';
+    s+='<text x="'+x+'" y="'+(B+18)+'" fill="#5f6d82" font-size="10" text-anchor="middle" font-family="Consolas,monospace">'+p[0]+'</text>';
+    if(isMin)s+='<text x="'+x+'" y="'+(y-12)+'" fill="#ffc94d" font-size="11" font-weight="700" text-anchor="middle" font-family="Consolas,monospace">R$ 3.499 ★Black</text>';
+    if(isLast)s+='<text x="'+(x-4)+'" y="'+(y-12)+'" fill="#ff6b6b" font-size="11" font-weight="700" text-anchor="end" font-family="Consolas,monospace">R$ 3.869 hoje</text>';
+  });
+  s+='</svg>';
+  $("#histBox").innerHTML=s;
+}
+
+/* ================= stats + ticker ================= */
+function computeStats(){
+  const quedas=DATA.filter(d=>delta(d).tipo==="queda").length;
+  const altasArr=DATA.filter(d=>delta(d).tipo==="alta");
+  const media=altasArr.reduce((s,d)=>s+delta(d).pct,0)/altasArr.length;
+  return{total:DATA.length,quedas,altas:altasArr.length,media};
+}
+function countUp(el,target,decimals,suffix){
+  if(reduced){el.textContent=target.toFixed(decimals).replace(".",",")+suffix;return;}
+  const t0=performance.now(),dur=900;
+  function step(t){
+    const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),v=target*e;
+    el.textContent=v.toFixed(decimals).replace(".",",")+suffix;
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function renderStats(){
+  const st=computeStats();
+  countUp($("#stTotal"),st.total,0,"");
+  countUp($("#stQuedas"),st.quedas,0,"");
+  countUp($("#stAltas"),st.altas,0,"");
+  countUp($("#stMedia"),st.media,1,"%");
+  $("#mediaInline").textContent="+"+st.media.toFixed(1).replace(".",",")+"%";
+}
+function renderTicker(){
+  const items=DATA.map(d=>{
+    const x=delta(d);
+    let cls="tick-new",txt="✦ novo";
+    if(x.tipo==="queda"){cls="tick-down";txt="▼ "+pctFmt.format(x.pct)+"%";}
+    else if(x.tipo==="alta"){cls="tick-up";txt="▲ "+pctFmt.format(x.pct)+"%";}
+    return '<span class="tick-item"><b>'+esc(d.sku)+'</b> '+fmt.format(d.hoje)+' <span class="'+cls+'">'+txt+'</span></span>';
+  }).join("");
+  $("#ticker").innerHTML=items+items;
+}
+
+/* ================= drawer ================= */
+let lastFocus=null;
+function openDrawer(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return;
+  lastFocus=document.activeElement;
+  $("#dTitle").textContent=(d.badge==="campeao"?"★ ":"")+d.nome;
+  $("#dSku").textContent=d.sku+" · "+d.cpu+" · "+d.ram+" GB · SSD "+d.ssd+" GB";
+  const x=delta(d);
+  let html='<div class="chips">'+osChip(d.os)+(d.badge==="campeao"?'<span class="chip gold">👑 melhor custo-benefício</span>':"")+(d.badge==="tecnico"?'<span class="chip win">🛠 escolha do técnico</span>':"")+(d.badge==="entrada"?'<span class="chip save">💰 entrada inteligente</span>':"")+'</div>';
+  html+='<div class="dprices"><div class="dprice"><span>Black 27/11</span><b style="color:var(--mut)">'+(d.bf==null?"—":fmt.format(d.bf))+'</b></div><div class="dprice today"><span>Hoje 04/12</span><b>'+fmt.format(d.hoje)+'</b></div></div>';
+  html+='<div style="margin-bottom:10px">'+deltaBadge(d)+(x.diff!=null?' <span class="dmoney" style="font-size:12px">'+fmtSign.format(x.diff)+'</span>':"")+'</div>';
+  html+='<p class="dinst">'+(d.parcela?"💳 "+esc(d.parcela)+" · ":"")+'🏬 '+esc(d.loja)+'</p>';
+  html+='<div class="callout '+(x.tipo==="alta"?"warn":"info")+'">'+(x.tipo==="alta"?"⚠":"💡")+' <span>'+esc(d.nota)+'</span></div>';
+  html+='<dl class="specs">'+Object.entries(d.specs).map(kv=>'<div><dt>'+esc(kv[0])+'</dt><dd>'+esc(kv[1])+'</dd></div>').join("")+'</dl>';
+  html+='<div class="dlinks"><a class="btn btn-save" href="'+d.url+'" target="_blank" rel="noopener">🛒 Abrir oferta · '+esc(d.loja)+'</a><a class="btn btn-ghost" href="'+d.comp+'" target="_blank" rel="noopener">⇄ Comparar em outras lojas</a></div>';
+  $("#dBody").innerHTML=html;
+  $("#scrim").classList.add("open");
+  $("#drawer").classList.add("open");
+  document.body.style.overflow="hidden";
+  $("#dClose").focus();
+}
+function closeDrawer(){
+  $("#scrim").classList.remove("open");
+  $("#drawer").classList.remove("open");
+  document.body.style.overflow="";
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+
+/* ================= toast / cupom ================= */
+let toastTimer=null;
+function toast(msg){
+  const t=$("#toast");t.innerHTML=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function copyCupom(){
+  const code="TECNO200",btn=$("#copyCupom");
+  function ok(){btn.textContent="✓ Copiado";btn.classList.add("ok");toast('Cupom <b>TECNO200</b> copiado — teste no carrinho do Magalu.');setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("ok");},2400);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(ok).catch(()=>fallback());
+  }else fallback();
+  function fallback(){
+    const ta=document.createElement("textarea");ta.value=code;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");ok();}catch(e){toast('Cupom: <b>TECNO200</b> — copie manualmente.');}
+    document.body.removeChild(ta);
+  }
+}
+
+/* ================= render + eventos ================= */
+function renderAll(){renderTable();renderChart();}
+function resetFilters(){
+  state.q="";state.ram="all";state.ssd="all";state.os="all";state.onlyDown=false;state.sort="preco";
+  $("#q").value="";$("#osSel").value="all";$("#sortSel").value="preco";$("#onlyDown").checked=false;
+  document.querySelectorAll(".fgroup").forEach(g=>{
+    g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.val==="all"));
+  });
+  renderAll();
+}
+function bind(){
+  $("#q").addEventListener("input",e=>{state.q=e.target.value.trim();renderAll();});
+  document.querySelectorAll(".fgroup").forEach(g=>{
+    g.addEventListener("click",e=>{
+      const b=e.target.closest("button");if(!b)return;
+      state[g.dataset.group]=b.dataset.val;
+      g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+      renderAll();
+    });
+  });
+  $("#osSel").addEventListener("change",e=>{state.os=e.target.value;renderAll();});
+  $("#onlyDown").addEventListener("change",e=>{state.onlyDown=e.target.checked;renderAll();});
+  $("#sortSel").addEventListener("change",e=>{state.sort=e.target.value;renderAll();});
+  $("#densBtn").addEventListener("click",()=>{
+    state.compact=!state.compact;
+    $("#tbl").classList.toggle("compact",state.compact);
+    const b=$("#densBtn");b.textContent=state.compact?"≡ Confortável":"≡ Compacto";b.setAttribute("aria-pressed",String(state.compact));
+  });
+  $("#resetBtn").addEventListener("click",resetFilters);
+  $("#printBtn").addEventListener("click",()=>window.print());
+  $("#copyCupom").addEventListener("click",copyCupom);
+  $("#tbody").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-open]");
+    if(btn){openDrawer(btn.dataset.open);return;}
+    const tr=e.target.closest("tr[data-id]");
+    if(tr)openDrawer(tr.dataset.id);
+  });
+  $("#tbody").addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){
+      const tr=e.target.closest("tr[data-id]");
+      if(tr){e.preventDefault();openDrawer(tr.dataset.id);}
+    }
+  });
+  document.querySelectorAll("[data-open]").forEach(b=>{
+    if(!b.closest("#tbody"))b.addEventListener("click",()=>openDrawer(b.dataset.open));
+  });
+  $("#dClose").addEventListener("click",closeDrawer);
+  $("#scrim").addEventListener("click",closeDrawer);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+}
+function observers(){
+  const links=document.querySelectorAll("#navlinks a");
+  const secs=["campeao","comparativo","grafico","cupons","veredito","metodo"].map(id=>document.getElementById(id)).filter(Boolean);
+  if("IntersectionObserver" in window){
+    const nav=new IntersectionObserver(es=>{
+      es.forEach(en=>{
+        if(en.isIntersecting){
+          links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));
+        }
+      });
+    },{rootMargin:"-35% 0px -55% 0px"});
+    secs.forEach(s=>nav.observe(s));
+    const rv=new IntersectionObserver(es=>{
+      es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");rv.unobserve(en.target);}});
+    },{threshold:.1});
+    document.querySelectorAll(".rv").forEach(el=>rv.observe(el));
+  }else{
+    document.querySelectorAll(".rv").forEach(el=>el.classList.add("in"));
+  }
+}
+/* init */
+renderStats();renderTicker();renderHistory();renderAll();bind();observers();
+</script>
+</body>
+</html>
