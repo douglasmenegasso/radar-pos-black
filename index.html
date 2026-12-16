@@ -753,7 +753,7 @@ function openDrawer(id){
   $("#dSku").textContent=d.sku+" · "+d.cpu+" · "+d.ram+" GB · SSD "+d.ssd+" GB";
   const x=delta(d);
   let html='<div class="chips">'+osChip(d.os)+(d.badge==="campeao"?'<span class="chip gold">👑 melhor custo-benefício</span>':"")+(d.badge==="tecnico"?'<span class="chip win">🛠 escolha do técnico</span>':"")+(d.badge==="entrada"?'<span class="chip save">💰 entrada inteligente</span>':"")+'</div>';
-  html+='<div class="dprices"><div class="dprice"><span>Black 27/11</span><b style="color:var(--mut)">'+(d.bf==null?"—":fmt.format(d.bf))+'</b></div><div class="dprice today"><span>Hoje 15/12</span><b>'+fmt.format(d.hoje)+'</b></div></div>';
+  html+='<div class="dprices"><div class="dprice"><span>Black 27/11</span><b style="color:var(--mut)">'+(d.bf==null?"—":fmt.format(d.bf))+'</b></div><div class="dprice today"><span>HOJE 16/12</span><b>'+fmt.format(d.hoje)+'</b></div></div>';
   html+='<div style="margin-bottom:10px">'+deltaBadge(d)+(x.diff!=null?' <span class="dmoney" style="font-size:12px">'+fmtSign.format(x.diff)+'</span>':"")+'</div>';
   html+='<p class="dinst">'+(d.parcela?"💳 "+esc(d.parcela)+" · ":"")+'🏬 '+esc(d.loja)+'</p>';
   html+='<div class="callout '+(x.tipo==="alta"?"warn":"info")+'">'+(x.tipo==="alta"?"⚠":"💡")+' <span>'+esc(d.nota)+'</span></div>';
