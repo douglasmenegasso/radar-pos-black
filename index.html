@@ -134,7 +134,7 @@ h2{font-size:clamp(22px,3.2vw,30px);font-weight:800;letter-spacing:-.01em;margin
 .delta.new{color:var(--new);background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35)}
 .mini{font-size:12.5px;color:var(--mut);margin:8px 0 10px}
 
-/* ---------- toolbar ---------- */
+/* ---------- menor custo ---------- */ .bestgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:18px} .bestgrid .price{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--save);margin:8px 0 2px} .bestgrid .meta{font-family:var(--mono);font-size:11.5px;color:var(--dim)} .bestgrid .alt{border-top:1px dashed var(--line2);margin-top:12px;padding-top:10px} .bestgrid button{margin-top:12px} /* ---------- toolbar ---------- */
 .toolbar{position:sticky;top:calc(var(--navh) + 8px);z-index:40;background:rgba(21,27,38,.94);backdrop-filter:blur(10px);
   border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .search{flex:1 1 190px;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:8px 12px}
@@ -312,7 +312,7 @@ footer li::before{content:"·";color:var(--bf);margin-right:7px;font-weight:900}
   <div class="brand"><span class="dot"></span>RADAR&nbsp;PÓS-BLACK <small>· 2026</small></div>
   <div class="navlinks" id="navlinks">
     <a href="#campeao">🏆 Campeão</a>
-    <a href="#comparativo">Comparativo</a>
+    <a href="#menorcusto">💰 Menor custo</a> <a href="#comparativo">Comparativo</a>
     <a href="#grafico">Gráfico</a>
     <a href="#cupons">Cupons</a>
     <a href="#veredito">Veredito</a>
@@ -357,7 +357,7 @@ footer li::before{content:"·";color:var(--bf);margin-right:7px;font-weight:900}
   </div>
 </section>
 
-<!-- ============ COMPARATIVO ============ -->
+<!-- ============ MENOR CUSTO: INTEL x AMD / WINDOWS x LINUX ============ --> <section id="menorcusto" class="wrap"> <div class="kicker">Menor custo · Intel × AMD · Windows × Linux</div> <h2>💰 Melhores opções de menor custo</h2> <p class="sub">Leitura dos <strong>21 modelos existentes</strong> em 16/12/2026: o mais barato de cada combinação Intel/AMD com Windows/Linux, pelo preço de hoje, em ordem de preço. Nenhum modelo foi removido. <strong>*</strong> = referência datada/esgotada, confirmar antes de pagar. O Lenovo Slim 3 Ryzen 5 16 GB (R$ 3.846,00) ficou fora desta seleção porque o sistema está “a confirmar”.</p> <div class="bestgrid"> <article class="vcard"> <div class="budget">INTEL + WINDOWS · MENOR CUSTO</div> <h4>Acer Aspire Go 15 · i3</h4> <p class="meta">AG15-51P-35JZ · i3-1305U · 8 GB · SSD 256 GB · Windows 11</p> <p class="price">R$ 3.037,02*</p> <p>Magalu (PIX) * — menor preço de toda a lista e <strong>abaixo da Black (-3,1%)</strong>. Limite: i3 e SSD de 256 GB.</p> <p class="alt"><strong>Vale esticar +R$ 162,98:</strong> Dell Inspiron 15 i5-1235U, 16 GB/512 GB com Windows, por R$ 3.200,00*.</p> <button class="btn btn-ghost" data-open="35jz">📋 Ficha</button> </article> <article class="vcard"> <div class="budget">AMD + LINUX · MENOR CUSTO</div> <h4>Acer · Ryzen 5 (Linux)</h4> <p class="meta">R67Q · Ryzen 5 · 16 GB · SSD 512 GB · Linux</p> <p class="price">R$ 3.161,35*</p> <p>Referência * — <strong>16 GB já de fábrica</strong> pelo 2º menor preço da lista. Confirmar a geração do Ryzen 5 no anúncio.</p> <p class="alt"><strong>Próxima opção:</strong> ASUS Vivobook Ryzen 7, 16 GB/512 GB com Linux, por R$ 3.771,18 (+R$ 609,83).</p> <button class="btn btn-ghost" data-open="acer-r67q">📋 Ficha</button> </article> <article class="vcard"> <div class="budget">AMD + WINDOWS · MENOR CUSTO</div> <h4>Lenovo · Ryzen 5</h4> <p class="meta">83V80000BO · Ryzen 5 · 8 GB · SSD 512 GB · Windows 11</p> <p class="price">R$ 3.181,14*</p> <p>Referencia * — o <strong>AMD com Windows mais barato</strong> do radar. Limite: 8 GB; confirmar a geração do Ryzen 5.</p> <p class="alt"><strong>Próxima opção confirmada:</strong> ASUS Vivobook Ryzen 7 5825U, 16 GB/512 GB com Windows, por R$ 4.499,00 (+R$ 1.317,86).</p> <button class="btn btn-ghost" data-open="lenovo-ryzen5">📋 Ficha</button> </article> <article class="vcard"> <div class="budget">INTEL + LINUX · MENOR CUSTO</div> <h4>Lenovo IdeaPad Slim 3 · i5 (Linux)</h4> <p class="meta">83NSS00000 · i5-13420H · 8 GB · SSD 512 GB · Linux</p> <p class="price">R$ 3.315,99*</p> <p>Via Buscapé * — o <strong>i5-H mais barato</strong> da lista, para quem usa Linux ou instala o Windows por conta (licença à parte).</p> <p class="alt"><strong>Próxima opção:</strong> Acer Aspire Go 15 i7-13620H, 16 GB/512 GB com Linux, por R$ 4.299,00* (+R$ 983,01).</p> <button class="btn btn-ghost" data-open="nss000">📋 Ficha</button> </article> </div> </section> <!-- ============ COMPARATIVO ============ -->
 <section id="comparativo" class="wrap">
   <div class="kicker">Black 27/11 → Pós-Black 16/12</div>
   <h2>Comparativo completo · valores reais</h2>
@@ -844,7 +844,7 @@ function bind(){
 }
 function observers(){
   const links=document.querySelectorAll("#navlinks a");
-  const secs=["campeao","comparativo","grafico","cupons","veredito","metodo"].map(id=>document.getElementById(id)).filter(Boolean);
+  const secs=["campeao","menorcusto","comparativo","grafico","cupons","veredito","metodo"].map(id=>document.getElementById(id)).filter(Boolean);
   if("IntersectionObserver" in window){
     const nav=new IntersectionObserver(es=>{
       es.forEach(en=>{
