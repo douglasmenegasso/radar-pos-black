@@ -481,10 +481,10 @@ footer li::before{content:"·";color:var(--bf);margin-right:7px;font-weight:900}
 
   <div class="grid2">
     <div class="histcard rv">
-      <h4>Histórico real · Aspire Go 53GM (8 GB/512 GB)</h4>
-      <p class="sub">O único modelo com série diária completa rastreada (SetupBarato + nossa coleta). A Black foi o fundo do poço — e o preço já voltou a subir.</p>
+      <h4>Histórico dos 3 melhores · 16 GB/512 GB ou 8 GB expansível/512 GB</h4>
+      <p class="sub">🥇 Galaxy Book4 16 GB · 🥈 Lenovo Ryzen 7 7735HS 8 GB expansível · 🥉 ASUS NJ612 16 GB. Pontos só onde houve pesquisa verificada (Black 27/11, 16/12, 19/12).</p>
       <div id="histBox"></div>
-      <p class="histnote">Mínimo histórico: <b style="color:var(--save)">R$ 3.499,00 em 27/11 (KaBuM)</b>. Hoje: <b>R$ 3.869,10</b> — o Buscapé aponta “R$ 270 mais caro que o normal”. Quem comprou na Black, comprou bem.</p>
+      <p class="histnote">⚠️ <b>Alerta de alta:</b> o ASUS NJ612 subiu de R$ 3.909,15 (16/12) para R$ 4.249,15 (19/12), +8,7% — não é hora de comprar esse. Galaxy Book4 16 GB (R$ 4.229,10) e Lenovo Ryzen 7 (R$ 4.139,10) estrearam na pesquisa de 19/12; acompanhar promoções de Natal e a liquidação da primeira semana de janeiro antes de fechar.</p>
     </div>
     <div class="histcard rv">
       <h4>Leitura do analista · 16/12</h4><p class="sub" style="margin-top:8px">📈 <b style="color:var(--ink)">4 dos 5 modelos válidos com referência na Black subiram</b> (alta média de <b style="color:var(--hike)"><span id="mediaInline">+19,8%</span></b> entre os que subiram); um ficou mais barato e dois são novos/sem preço de Black. Ofertas conferidas ao vivo, com parcelamento e link direto.</p><p class="sub" style="margin-top:10px">🟢 <b style="color:var(--ink)">Menor custo ao vivo:</b> <b>Intel + Windows</b> — Galaxy Book4 i5 (R$ 3.429,90 na Amazon); <b>AMD + Linux</b> — ASUS Ryzen 7 NJ612 (R$ 3.909,15 no PIX, 10x de R$ 459,90 sem juros); <b>AMD + Windows</b> — ASUS NJ655W (R$ 4.359,53 na Amazon). <b>Intel + Linux:</b> nenhum confirmado.</p><p class="sub" style="margin-top:10px">🔴 <b style="color:var(--ink)">Não pague:</b> IdeaPad Core 3 a <b>R$ 4.179,05 no Pix (Magalu)</b> — preço inflado, acima de i5 com 16 GB. Também evite o Aspire Go 59FH a R$ 5.219,10.</p><p class="sub" style="margin-top:10px">🧠 <b style="color:var(--ink)">Regra de ouro:</b> esta lista traz só ofertas conferidas ao vivo, com valor exato e parcelamento; mesmo assim, confirme o preço final no anúncio antes de pagar.</p></div></div>
@@ -708,26 +708,28 @@ function renderChart(){
 
 /* ================= histórico 53GM ================= */
 function renderHistory(){
-  const W=560,H=210,L=52,R=W-16,T=18,B=H-34;
-  const vals=HIST_53GM.map(p=>p[1]);
-  const min=Math.min.apply(null,vals)-120,max=Math.max.apply(null,vals)+120;
-  const X=i=>L+i/(HIST_53GM.length-1)*(R-L);
+  const series=[
+    {nome:"🥇 Galaxy Book4 16GB",cor:"#ffc94d",pts:[["19/12",4229.10]]},
+    {nome:"🥈 Lenovo Ryzen 7 8GB exp.",cor:"#2fd48f",pts:[["19/12",4139.10]]},
+    {nome:"🥉 ASUS NJ612 16GB",cor:"#ff6b6b",pts:[["16/12",3909.15],["19/12",4249.15]]}
+  ];
+  const W=560,H=230,L=52,R=W-90,T=18,B=H-34;
+  const dates=["27/11","16/12","19/12"];
+  const vals=series.flatMap(x=>x.pts.map(p=>p[1]));
+  const min=Math.min.apply(null,vals)-150,max=Math.max.apply(null,vals)+150;
+  const X=d=>L+dates.indexOf(d)/(dates.length-1)*(R-L);
   const Y=v=>T+(max-v)/(max-min)*(B-T);
-  let pts=HIST_53GM.map((p,i)=>X(i)+","+Y(p[1])).join(" ");
-  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Histórico de preço do Aspire Go 53GM">';
-  s+='<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd48f" stop-opacity="0.35"/><stop offset="1" stop-color="#2fd48f" stop-opacity="0"/></linearGradient></defs>';
-  [3500,3750,4000].forEach(t=>{const y=Y(t);s+='<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="#2a3547" stroke-dasharray="3 5"/><text x="'+(L-8)+'" y="'+(y+4)+'" fill="#5f6d82" font-size="10" text-anchor="end" font-family="Consolas,monospace">'+(t/1000).toFixed(2).replace(".",",")+'k</text>';});
-  s+='<polygon points="'+X(0)+','+B+' '+pts+' '+X(HIST_53GM.length-1)+','+B+'" fill="url(#hg)"/>';
-  s+='<polyline points="'+pts+'" fill="none" stroke="#2fd48f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-  HIST_53GM.forEach((p,i)=>{
-    const x=X(i),y=Y(p[1]);
-    const isMin=p[1]===3499,isLast=i===HIST_53GM.length-1;
-    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(isMin||isLast?6:4)+'" fill="'+(isLast?"#ff6b6b":(isMin?"#ffc94d":"#151b26"))+'" stroke="'+(isMin?"#ffc94d":"#2fd48f")+'" stroke-width="2"/>';
-    s+='<text x="'+x+'" y="'+(B+18)+'" fill="#5f6d82" font-size="10" text-anchor="middle" font-family="Consolas,monospace">'+p[0]+'</text>';
-    if(isMin)s+='<text x="'+x+'" y="'+(y-12)+'" fill="#ffc94d" font-size="11" font-weight="700" text-anchor="middle" font-family="Consolas,monospace">R$ 3.499 ★Black</text>';
-    if(isLast)s+='<text x="'+(x-4)+'" y="'+(y-12)+'" fill="#ff6b6b" font-size="11" font-weight="700" text-anchor="end" font-family="Consolas,monospace">R$ 3.869 hoje</text>';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Histórico dos 3 melhores notebooks">';
+  [4000,4250].forEach(t=>{const y=Y(t);s+='<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="#2a3547" stroke-dasharray="3 5"/><text x="'+(L-8)+'" y="'+(y+4)+'" fill="#5f6d82" font-size="10" text-anchor="end" font-family="Consolas,monospace">'+(t/1000).toFixed(2).replace(".",",")+'k</text>';});
+  dates.forEach(d=>{s+='<text x="'+X(d)+'" y="'+(B+18)+'" fill="#5f6d82" font-size="10" text-anchor="middle" font-family="Consolas,monospace">'+d+'</text>';});
+  series.forEach(x=>{
+    const pts=x.pts.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+    if(x.pts.length>1)s+='<polyline points="'+pts+'" fill="none" stroke="'+x.cor+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    x.pts.forEach(p=>{s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#151b26" stroke="'+x.cor+'" stroke-width="2"/>';});
+    const last=x.pts[x.pts.length-1];
+    s+='<text x="'+(X(last[0])+10)+'" y="'+(Y(last[1])+4)+'" fill="'+x.cor+'" font-size="11" font-weight="700" font-family="Consolas,monospace">'+fmt.format(last[1])+'</text>';
   });
-  s+='</svg>';
+  s+='</svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:6px">'+series.map(x=>'<span style="color:'+x.cor+'">● '+x.nome+'</span>').join("")+'</div>';
   $("#histBox").innerHTML=s;
 }
 
